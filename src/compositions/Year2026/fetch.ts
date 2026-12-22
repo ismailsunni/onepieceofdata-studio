@@ -56,10 +56,21 @@ export interface Wrapped2026Snapshot {
   comebacks: Comeback[]
 }
 
-export interface Comebacks2026Snapshot {
-  year: number
-  lastChapter: number
-  comebacks: Comeback[]
+/** Generic ranked-list reel (RankListReel). */
+export interface RankListRow {
+  id: string
+  name: string
+  imageUrl: string | null
+  detail: string
+  value: number
+}
+
+export interface RankListSnapshot {
+  kicker: string
+  title: string
+  subtitle: string
+  valueLabel: string
+  rows: RankListRow[]
 }
 
 async function loadYear() {
@@ -131,9 +142,137 @@ function comebacks({ characters, arcOf }: YearData, limit: number): Promise<Come
   )
 }
 
-export async function loadComebacks2026Snapshot(): Promise<Comebacks2026Snapshot> {
+export async function loadComebacks2026Snapshot(): Promise<RankListSnapshot> {
   const data = await loadYear()
-  return { year: YEAR, lastChapter: data.hi, comebacks: await comebacks(data, 8) }
+  return {
+    kicker: `ONE PIECE ${YEAR}`,
+    title: 'Long time no see',
+    subtitle: `Longest absences that ended in ${YEAR} · thru Ch. ${data.hi}`,
+    valueLabel: 'chapters away',
+    rows: (await comebacks(data, 8)).map((c) => ({
+      id: c.id,
+      name: c.name,
+      imageUrl: c.imageUrl,
+      detail: `Ch. ${c.lastSeen}${c.lastArc ? ` · ${c.lastArc}` : ''} → Ch. ${c.returnedIn}`,
+      value: c.gap,
+    })),
+  }
+}
+
+/** Regulars of the previous year who never appeared this year. */
+export async function loadMissing2026Snapshot(): Promise<RankListSnapshot> {
+  const [chaptersRes, arcsRes, charsRes] = await Promise.all([
+    supabase.from('chapter').select('number, date').gte('date', `${YEAR - 1}-01-01`).lt('date', `${YEAR + 1}-01-01`),
+    supabase.from('arc').select('title, start_chapter, end_chapter'),
+    supabase.from('character').select('id, name, chapter_list'),
+  ])
+  for (const r of [chaptersRes, arcsRes, charsRes]) if (r.error) throw new Error(r.error.message)
+
+  const yearOf = new Map((chaptersRes.data as { number: number; date: string }[]).map((c) => [c.number, Number(c.date.slice(0, 4))]))
+  const lastChapter = Math.max(...yearOf.keys())
+  const arcs = arcsRes.data as { title: string; start_chapter: number; end_chapter: number }[]
+  const arcOf = (ch: number) => arcs.find((a) => ch >= a.start_chapter && ch <= a.end_chapter)?.title
+
+  const missing = (charsRes.data as { id: string; name: string | null; chapter_list: number[] | null }[])
+    .filter((c) => c.name && c.chapter_list)
+    .map((c) => {
+      const list = c.chapter_list!
+      return {
+        id: c.id,
+        name: c.name!,
+        prev: list.filter((ch) => yearOf.get(ch) === YEAR - 1).length,
+        now: list.filter((ch) => yearOf.get(ch) === YEAR).length,
+        lastSeen: Math.max(...list),
+      }
+    })
+    .filter((c) => c.prev > 0 && c.now === 0)
+    .sort((a, b) => b.prev - a.prev || a.name.localeCompare(b.name))
+    .slice(0, 6)
+
+  return {
+    kicker: `ONE PIECE ${YEAR}`,
+    title: `Missing in ${YEAR}`,
+    subtitle: `Regulars of ${YEAR - 1} who never showed up in ${YEAR} · thru Ch. ${lastChapter}`,
+    valueLabel: `chapters in ${YEAR - 1}`,
+    rows: await Promise.all(
+      missing.map((c) =>
+        withImage({
+          id: c.id,
+          name: c.name,
+          detail: `Last seen Ch. ${c.lastSeen}${arcOf(c.lastSeen) ? ` · ${arcOf(c.lastSeen)}` : ''}`,
+          value: c.prev,
+        })
+      )
+    ),
+  }
+}
+
+export interface ArcLength {
+  title: string
+  start: number
+  end: number
+  chapters: number
+}
+
+export interface ArcWatchSnapshot {
+  lastChapter: number
+  /** Arc containing the latest chapter, still running. */
+  current: string
+  /** Longest arcs, descending. */
+  arcs: ArcLength[]
+}
+
+export async function loadArcWatchSnapshot(): Promise<ArcWatchSnapshot> {
+  const [arcsRes, latestRes] = await Promise.all([
+    supabase.from('arc').select('title, start_chapter, end_chapter'),
+    supabase.from('chapter').select('number').order('number', { ascending: false }).limit(1).single(),
+  ])
+  for (const r of [arcsRes, latestRes]) if (r.error) throw new Error(r.error.message)
+  const lastChapter = (latestRes.data as { number: number }).number
+  const arcs = (arcsRes.data as { title: string; start_chapter: number; end_chapter: number }[])
+    .map((a) => ({ title: a.title, start: a.start_chapter, end: a.end_chapter, chapters: a.end_chapter - a.start_chapter + 1 }))
+    .sort((a, b) => b.chapters - a.chapters)
+  const current = arcs.find((a) => lastChapter >= a.start && lastChapter <= a.end)
+  if (!current) throw new Error(`No arc contains Ch. ${lastChapter}`)
+  return { lastChapter, current: current.title, arcs: arcs.slice(0, 8) }
+}
+
+export interface CalendarWeek {
+  /** Monday of the week, YYYY-MM-DD. */
+  monday: string
+  chapter: number | null
+  title: string | null
+}
+
+export interface Calendar2026Snapshot {
+  year: number
+  lastChapter: number
+  weeks: CalendarWeek[]
+}
+
+export async function loadCalendar2026Snapshot(): Promise<Calendar2026Snapshot> {
+  const { data, error } = await supabase
+    .from('chapter')
+    .select('number, title, date')
+    .gte('date', `${YEAR}-01-01`)
+    .lt('date', `${YEAR + 1}-01-01`)
+  if (error) throw new Error(error.message)
+  const day = 86_400_000
+  const mondayOf = (iso: string) => {
+    const t = Date.parse(`${iso}T00:00:00Z`)
+    return new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * day).toISOString().slice(0, 10)
+  }
+  const byWeek = new Map((data as { number: number; title: string; date: string }[]).map((c) => [mondayOf(c.date), c]))
+
+  const weeks: CalendarWeek[] = []
+  // Every Monday that falls inside the year.
+  let t = Date.parse(mondayOf(`${YEAR}-01-07`) + 'T00:00:00Z')
+  for (; new Date(t).getUTCFullYear() === YEAR; t += 7 * day) {
+    const monday = new Date(t).toISOString().slice(0, 10)
+    const c = byWeek.get(monday)
+    weeks.push({ monday, chapter: c?.number ?? null, title: c?.title ?? null })
+  }
+  return { year: YEAR, lastChapter: Math.max(...data!.map((c) => c.number as number)), weeks }
 }
 
 export async function loadWrapped2026Snapshot(): Promise<Wrapped2026Snapshot> {

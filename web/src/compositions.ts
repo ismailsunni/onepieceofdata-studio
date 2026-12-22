@@ -60,10 +60,20 @@ import {
   COMPARE_SLIDES,
 } from '../../src/compositions/Year2026/Compare2026'
 import {
-  Comebacks2026,
-  totalFramesFor as comebacksFrames,
-} from '../../src/compositions/Year2026/Comebacks2026'
-import type { Comebacks2026Snapshot } from '../../src/compositions/Year2026/fetch'
+  RankListReel,
+  totalFramesFor as rankListFrames,
+} from '../../src/compositions/Year2026/RankListReel'
+import {
+  ArcWatch,
+  SLIDE_WIDTH as arcWatchWidth,
+  SLIDE_HEIGHT as arcWatchHeight,
+} from '../../src/compositions/Year2026/ArcWatch'
+import {
+  Calendar2026,
+  SLIDE_WIDTH as calendarWidth,
+  SLIDE_HEIGHT as calendarHeight,
+} from '../../src/compositions/Year2026/Calendar2026'
+import type { RankListSnapshot } from '../../src/compositions/Year2026/fetch'
 import {
   ArcLengthRanking,
   ARC_WIDTH,
@@ -474,15 +484,66 @@ const ENTRIES: CompositionEntry[] = [
     title: 'Long Time No See (2026)',
     description:
       'Characters who returned in 2026 after the longest time off the page, counted in chapters.',
-    component: Comebacks2026 as ComponentType<Record<string, unknown>>,
+    component: RankListReel as ComponentType<Record<string, unknown>>,
     width: REEL_WIDTH,
     height: REEL_HEIGHT,
     fps: REEL_FPS,
     snapshotPath: 'snapshots/Comebacks2026.json',
     durationInFrames: (snap) => {
-      const inner = (snap as { snapshot?: Comebacks2026Snapshot }).snapshot
-      return comebacksFrames(inner ?? null)
+      const inner = (snap as { snapshot?: RankListSnapshot }).snapshot
+      return rankListFrames(inner ?? null)
     },
+  },
+  {
+    id: 'Missing2026',
+    kind: 'reel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['year-in-review', 'appearances', 'characters'],
+    title: 'Missing in 2026',
+    description:
+      'Regulars of 2025 who never appeared once in 2026, ranked by their 2025 chapter count.',
+    component: RankListReel as ComponentType<Record<string, unknown>>,
+    width: REEL_WIDTH,
+    height: REEL_HEIGHT,
+    fps: REEL_FPS,
+    snapshotPath: 'snapshots/Missing2026.json',
+    durationInFrames: (snap) => {
+      const inner = (snap as { snapshot?: RankListSnapshot }).snapshot
+      return rankListFrames(inner ?? null)
+    },
+  },
+  {
+    id: 'ArcWatch',
+    kind: 'carousel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['arcs', 'ranking', 'chapters'],
+    title: 'Arc Watch: Elbaph',
+    description:
+      'The longest One Piece arcs by chapter count, and how close the ongoing arc is to climbing the ranking.',
+    component: ArcWatch as ComponentType<Record<string, unknown>>,
+    width: arcWatchWidth,
+    height: arcWatchHeight,
+    fps: 1,
+    snapshotPath: 'snapshots/ArcWatch.json',
+    durationInFrames: () => 1,
+  },
+  {
+    id: 'Calendar2026',
+    kind: 'carousel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['year-in-review', 'chapters', 'schedule'],
+    title: 'The 2026 Calendar',
+    description:
+      'Every week of 2026: chapter or break, with the longest uninterrupted run.',
+    component: Calendar2026 as ComponentType<Record<string, unknown>>,
+    width: calendarWidth,
+    height: calendarHeight,
+    fps: 1,
+    snapshotPath: 'snapshots/Calendar2026.json',
+    durationInFrames: () => 1,
   },
   {
     id: 'Race2026',

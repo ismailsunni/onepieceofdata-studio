@@ -47,6 +47,9 @@ import { loadWishlistSnapshot } from '../src/compositions/Top100Wishlist/fetch'
 import {
   loadCompare2026Snapshot,
   loadComebacks2026Snapshot,
+  loadMissing2026Snapshot,
+  loadArcWatchSnapshot,
+  loadCalendar2026Snapshot,
   loadWrapped2026Snapshot,
 } from '../src/compositions/Year2026/fetch'
 import {
@@ -146,6 +149,18 @@ async function main() {
     {
       id: 'Comebacks2026',
       run: async () => ({ snapshot: await loadComebacks2026Snapshot() }),
+    },
+    {
+      id: 'Missing2026',
+      run: async () => ({ snapshot: await loadMissing2026Snapshot() }),
+    },
+    {
+      id: 'ArcWatch',
+      run: async () => ({ snapshot: await loadArcWatchSnapshot() }),
+    },
+    {
+      id: 'Calendar2026',
+      run: async () => ({ snapshot: await loadCalendar2026Snapshot() }),
     },
     {
       id: 'ArcLengthRanking',

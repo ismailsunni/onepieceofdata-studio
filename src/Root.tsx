@@ -50,9 +50,19 @@ import {
   WRAPPED_SLIDES,
 } from './compositions/Year2026/Wrapped2026'
 import {
-  Comebacks2026,
-  totalFramesFor as comebacksFrames,
-} from './compositions/Year2026/Comebacks2026'
+  RankListReel,
+  totalFramesFor as rankListFrames,
+} from './compositions/Year2026/RankListReel'
+import {
+  ArcWatch,
+  SLIDE_WIDTH as arcWatchWidth,
+  SLIDE_HEIGHT as arcWatchHeight,
+} from './compositions/Year2026/ArcWatch'
+import {
+  Calendar2026,
+  SLIDE_WIDTH as calendarWidth,
+  SLIDE_HEIGHT as calendarHeight,
+} from './compositions/Year2026/Calendar2026'
 import {
   Compare2026,
   SLIDE_WIDTH as compareSlideWidth,
@@ -62,6 +72,9 @@ import {
 import {
   loadCompare2026Snapshot,
   loadComebacks2026Snapshot,
+  loadMissing2026Snapshot,
+  loadArcWatchSnapshot,
+  loadCalendar2026Snapshot,
   loadWrapped2026Snapshot,
 } from './compositions/Year2026/fetch'
 import {
@@ -300,19 +313,59 @@ export function Root() {
       />
       <Composition
         id="Comebacks2026"
-        component={Comebacks2026}
+        component={RankListReel}
         width={REEL_WIDTH}
         height={REEL_HEIGHT}
         fps={REEL_FPS}
-        durationInFrames={comebacksFrames(null)}
+        durationInFrames={rankListFrames(null)}
         defaultProps={{ snapshot: null }}
         calculateMetadata={async ({ props }) => {
           const snapshot = await loadComebacks2026Snapshot()
           return {
             props: { ...props, snapshot },
-            durationInFrames: comebacksFrames(snapshot),
+            durationInFrames: rankListFrames(snapshot),
           }
         }}
+      />
+      <Composition
+        id="Missing2026"
+        component={RankListReel}
+        width={REEL_WIDTH}
+        height={REEL_HEIGHT}
+        fps={REEL_FPS}
+        durationInFrames={rankListFrames(null)}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => {
+          const snapshot = await loadMissing2026Snapshot()
+          return {
+            props: { ...props, snapshot },
+            durationInFrames: rankListFrames(snapshot),
+          }
+        }}
+      />
+      <Composition
+        id="ArcWatch"
+        component={ArcWatch}
+        width={arcWatchWidth}
+        height={arcWatchHeight}
+        fps={1}
+        durationInFrames={1}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => ({
+          props: { ...props, snapshot: await loadArcWatchSnapshot() },
+        })}
+      />
+      <Composition
+        id="Calendar2026"
+        component={Calendar2026}
+        width={calendarWidth}
+        height={calendarHeight}
+        fps={1}
+        durationInFrames={1}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => ({
+          props: { ...props, snapshot: await loadCalendar2026Snapshot() },
+        })}
       />
       <Composition
         id="ArcLengthRanking"
