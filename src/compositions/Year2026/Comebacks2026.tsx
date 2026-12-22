@@ -1,5 +1,6 @@
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Watermark } from '../../components/Watermark'
+import { imagePosition } from '../../lib/imagePosition'
 import { SUNNY as C } from '../../lib/sunny'
 import type { Comeback, Comebacks2026Snapshot } from './fetch'
 
@@ -39,7 +40,7 @@ function Row({ c, rank, enter }: { c: Comeback; rank: number; enter: number }) {
       </div>
       <div style={{ width: 96, height: 96, borderRadius: 48, overflow: 'hidden', flexShrink: 0, background: C.accentSoft, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {c.imageUrl ? (
-          <Img src={c.imageUrl} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+          <Img src={c.imageUrl} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: imagePosition(c.id) }} />
         ) : (
           <span style={{ fontSize: 44, fontWeight: 800, color: C.accent }}>{c.name.charAt(0)}</span>
         )}

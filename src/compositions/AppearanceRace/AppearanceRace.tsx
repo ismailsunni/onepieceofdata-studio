@@ -7,6 +7,7 @@ import type {
   CompactRaceFrame,
 } from './fetch'
 import { Watermark } from '../../components/Watermark'
+import { imagePosition } from '../../lib/imagePosition'
 import { SUNNY } from '../../lib/sunny'
 
 // 9:16 reel: 1080 × 1920.
@@ -133,7 +134,7 @@ function PortraitTile({ char, size }: { char: RaceCharacterInfo; size: number })
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: 'top',
+            objectPosition: imagePosition(char.id),
           }}
         />
       ) : (
@@ -295,7 +296,7 @@ function LeaderCard({ leader }: { leader: RenderedRow | null }) {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              objectPosition: 'top',
+              objectPosition: imagePosition(leader.char.id),
             }}
           />
         ) : (

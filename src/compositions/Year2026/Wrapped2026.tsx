@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AbsoluteFill, Img, useCurrentFrame } from 'remotion'
 import { SITE } from '../../components/Watermark'
+import { imagePosition } from '../../lib/imagePosition'
 import { SUNNY as C } from '../../lib/sunny'
 import type { Wrapped2026Snapshot, YearCharacter } from './fetch'
 
@@ -14,7 +15,7 @@ const SANS = 'system-ui, -apple-system, sans-serif'
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
 const PAD = 72
 
-function Portrait({ c, size }: { c: Pick<YearCharacter, 'name' | 'imageUrl'>; size: number }) {
+function Portrait({ c, size }: { c: Pick<YearCharacter, 'id' | 'name' | 'imageUrl'>; size: number }) {
   return (
     <div
       style={{
@@ -24,7 +25,7 @@ function Portrait({ c, size }: { c: Pick<YearCharacter, 'name' | 'imageUrl'>; si
       }}
     >
       {c.imageUrl ? (
-        <Img src={c.imageUrl} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+        <Img src={c.imageUrl} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: imagePosition(c.id) }} />
       ) : (
         <span style={{ fontSize: size * 0.45, fontWeight: 800, color: C.accent }}>{c.name.charAt(0)}</span>
       )}
