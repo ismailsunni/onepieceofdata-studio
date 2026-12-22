@@ -54,6 +54,13 @@ import {
   totalFramesFor as comebacksFrames,
 } from './compositions/Year2026/Comebacks2026'
 import {
+  Compare2026,
+  SLIDE_WIDTH as compareSlideWidth,
+  SLIDE_HEIGHT as compareSlideHeight,
+  COMPARE_SLIDES,
+} from './compositions/Year2026/Compare2026'
+import {
+  loadCompare2026Snapshot,
   loadComebacks2026Snapshot,
   loadWrapped2026Snapshot,
 } from './compositions/Year2026/fetch'
@@ -277,6 +284,18 @@ export function Root() {
         defaultProps={{ snapshot: null }}
         calculateMetadata={async ({ props }) => ({
           props: { ...props, snapshot: await loadWrapped2026Snapshot() },
+        })}
+      />
+      <Composition
+        id="Compare2026"
+        component={Compare2026}
+        width={compareSlideWidth}
+        height={compareSlideHeight}
+        fps={1}
+        durationInFrames={COMPARE_SLIDES}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => ({
+          props: { ...props, snapshot: await loadCompare2026Snapshot() },
         })}
       />
       <Composition

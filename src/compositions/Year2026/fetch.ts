@@ -172,3 +172,65 @@ export async function loadWrapped2026Snapshot(): Promise<Wrapped2026Snapshot> {
     comebacks: await comebacks(data, 4),
   }
 }
+
+export interface YearStat {
+  year: number
+  chapters: number
+  characters: number
+  debuts: number
+  avgCast: number
+}
+
+export interface Compare2026Snapshot {
+  year: number
+  lastChapter: number
+  /** Full publication years only (1997 started in July, so it is left out). */
+  years: YearStat[]
+}
+
+export async function loadCompare2026Snapshot(): Promise<Compare2026Snapshot> {
+  const [chaptersRes, charsRes] = await Promise.all([
+    supabase.from('chapter').select('number, date').order('number'),
+    supabase.from('character').select('id, chapter_list'),
+  ])
+  for (const r of [chaptersRes, charsRes]) if (r.error) throw new Error(r.error.message)
+
+  const yearOf = new Map<number, number>()
+  for (const c of chaptersRes.data as { number: number; date: string | null }[]) {
+    const y = c.date ? Number(c.date.slice(0, 4)) : NaN
+    if (y >= 1998 && y <= YEAR) yearOf.set(c.number, y)
+  }
+
+  const stats = new Map<number, { chapters: number; cast: number; characters: Set<string>; debuts: number }>()
+  const statFor = (y: number) => {
+    if (!stats.has(y)) stats.set(y, { chapters: 0, cast: 0, characters: new Set(), debuts: 0 })
+    return stats.get(y)!
+  }
+  for (const y of yearOf.values()) statFor(y).chapters++
+  for (const c of charsRes.data as { id: string; chapter_list: number[] | null }[]) {
+    const list = c.chapter_list ?? []
+    if (!list.length) continue
+    for (const ch of list) {
+      const y = yearOf.get(ch)
+      if (y === undefined) continue
+      statFor(y).cast++
+      statFor(y).characters.add(c.id)
+    }
+    const debutYear = yearOf.get(Math.min(...list))
+    if (debutYear !== undefined) statFor(debutYear).debuts++
+  }
+
+  return {
+    year: YEAR,
+    lastChapter: Math.max(...yearOf.keys()),
+    years: [...stats.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([year, s]) => ({
+        year,
+        chapters: s.chapters,
+        characters: s.characters.size,
+        debuts: s.debuts,
+        avgCast: Math.round((s.cast / s.chapters) * 10) / 10,
+      })),
+  }
+}

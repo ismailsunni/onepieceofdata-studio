@@ -54,6 +54,12 @@ import {
   WRAPPED_SLIDES,
 } from '../../src/compositions/Year2026/Wrapped2026'
 import {
+  Compare2026,
+  SLIDE_WIDTH as compareSlideWidth,
+  SLIDE_HEIGHT as compareSlideHeight,
+  COMPARE_SLIDES,
+} from '../../src/compositions/Year2026/Compare2026'
+import {
   Comebacks2026,
   totalFramesFor as comebacksFrames,
 } from '../../src/compositions/Year2026/Comebacks2026'
@@ -442,6 +448,22 @@ const ENTRIES: CompositionEntry[] = [
     fps: 1,
     snapshotPath: 'snapshots/Wrapped2026.json',
     durationInFrames: () => WRAPPED_SLIDES,
+  },
+  {
+    id: 'Compare2026',
+    kind: 'carousel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['year-in-review', 'stats', 'trend'],
+    title: 'How Did 2026 Stack Up?',
+    description:
+      'Chapters, characters, debuts and cast size per chapter in 2026, charted against every full year since 1998.',
+    component: Compare2026 as ComponentType<Record<string, unknown>>,
+    width: compareSlideWidth,
+    height: compareSlideHeight,
+    fps: 1,
+    snapshotPath: 'snapshots/Compare2026.json',
+    durationInFrames: () => COMPARE_SLIDES,
   },
   {
     id: 'Comebacks2026',

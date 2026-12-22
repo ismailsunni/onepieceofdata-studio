@@ -45,6 +45,7 @@ import { loadFirst100Snapshot } from '../src/compositions/First100Chapters/fetch
 import { loadVanishedSnapshot } from '../src/compositions/VanishedPreSkip/fetch'
 import { loadWishlistSnapshot } from '../src/compositions/Top100Wishlist/fetch'
 import {
+  loadCompare2026Snapshot,
   loadComebacks2026Snapshot,
   loadWrapped2026Snapshot,
 } from '../src/compositions/Year2026/fetch'
@@ -137,6 +138,10 @@ async function main() {
     {
       id: 'Wrapped2026',
       run: async () => ({ snapshot: await loadWrapped2026Snapshot() }),
+    },
+    {
+      id: 'Compare2026',
+      run: async () => ({ snapshot: await loadCompare2026Snapshot() }),
     },
     {
       id: 'Comebacks2026',
