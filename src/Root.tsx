@@ -44,6 +44,20 @@ import {
   totalFramesFor as appearanceRaceFrames,
 } from './compositions/AppearanceRace/AppearanceRace'
 import {
+  Wrapped2026,
+  SLIDE_WIDTH as wrappedSlideWidth,
+  SLIDE_HEIGHT as wrappedSlideHeight,
+  WRAPPED_SLIDES,
+} from './compositions/Year2026/Wrapped2026'
+import {
+  Comebacks2026,
+  totalFramesFor as comebacksFrames,
+} from './compositions/Year2026/Comebacks2026'
+import {
+  loadComebacks2026Snapshot,
+  loadWrapped2026Snapshot,
+} from './compositions/Year2026/fetch'
+import {
   loadAppearanceRaceSnapshot,
   loadRace2026Snapshot,
 } from './compositions/AppearanceRace/fetch'
@@ -250,6 +264,34 @@ export function Root() {
           return {
             props: { ...props, snapshot },
             durationInFrames: appearanceRaceFrames(snapshot),
+          }
+        }}
+      />
+      <Composition
+        id="Wrapped2026"
+        component={Wrapped2026}
+        width={wrappedSlideWidth}
+        height={wrappedSlideHeight}
+        fps={1}
+        durationInFrames={WRAPPED_SLIDES}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => ({
+          props: { ...props, snapshot: await loadWrapped2026Snapshot() },
+        })}
+      />
+      <Composition
+        id="Comebacks2026"
+        component={Comebacks2026}
+        width={REEL_WIDTH}
+        height={REEL_HEIGHT}
+        fps={REEL_FPS}
+        durationInFrames={comebacksFrames(null)}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => {
+          const snapshot = await loadComebacks2026Snapshot()
+          return {
+            props: { ...props, snapshot },
+            durationInFrames: comebacksFrames(snapshot),
           }
         }}
       />

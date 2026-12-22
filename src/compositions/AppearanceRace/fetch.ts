@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import { characterImageUrl, imageExists } from '../../lib/characterImage'
 import {
   computeRaceFrames,
   hashId,
@@ -85,20 +86,6 @@ interface RaceOptions {
   raceFrames?: number
   endHoldFrames?: number
   theme?: AppearanceRaceSnapshot['theme']
-}
-
-function characterImageUrl(id: string): string {
-  const ascii = id.normalize('NFD').replace(/\p{Diacritic}/gu, '')
-  return `${process.env.SUPABASE_URL}/storage/v1/object/public/character-images/${encodeURIComponent(ascii)}.png`
-}
-
-async function imageExists(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'HEAD' })
-    return res.ok
-  } catch {
-    return false
-  }
 }
 
 /** Deterministic vivid color per character. */

@@ -48,6 +48,17 @@ import {
 } from '../../src/compositions/AppearanceRace/AppearanceRace'
 import type { AppearanceRaceSnapshot } from '../../src/compositions/AppearanceRace/fetch'
 import {
+  Wrapped2026,
+  SLIDE_WIDTH as wrappedSlideWidth,
+  SLIDE_HEIGHT as wrappedSlideHeight,
+  WRAPPED_SLIDES,
+} from '../../src/compositions/Year2026/Wrapped2026'
+import {
+  Comebacks2026,
+  totalFramesFor as comebacksFrames,
+} from '../../src/compositions/Year2026/Comebacks2026'
+import type { Comebacks2026Snapshot } from '../../src/compositions/Year2026/fetch'
+import {
   ArcLengthRanking,
   ARC_WIDTH,
   ARC_HEIGHT,
@@ -414,6 +425,41 @@ const ENTRIES: CompositionEntry[] = [
     durationInFrames: (snap) => {
       const inner = (snap as { snapshot?: AppearanceRaceSnapshot }).snapshot
       return appearanceRaceFrames(inner ?? null)
+    },
+  },
+  {
+    id: 'Wrapped2026',
+    kind: 'carousel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['year-in-review', 'appearances', 'stats'],
+    title: 'One Piece 2026 Wrapped',
+    description:
+      'The 2026 year in review: chapters, cast sizes, the Straw Hat report card, the non-crew spotlight, new debuts and the longest-awaited returns.',
+    component: Wrapped2026 as ComponentType<Record<string, unknown>>,
+    width: wrappedSlideWidth,
+    height: wrappedSlideHeight,
+    fps: 1,
+    snapshotPath: 'snapshots/Wrapped2026.json',
+    durationInFrames: () => WRAPPED_SLIDES,
+  },
+  {
+    id: 'Comebacks2026',
+    kind: 'reel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['year-in-review', 'appearances', 'characters'],
+    title: 'Long Time No See (2026)',
+    description:
+      'Characters who returned in 2026 after the longest time off the page, counted in chapters.',
+    component: Comebacks2026 as ComponentType<Record<string, unknown>>,
+    width: REEL_WIDTH,
+    height: REEL_HEIGHT,
+    fps: REEL_FPS,
+    snapshotPath: 'snapshots/Comebacks2026.json',
+    durationInFrames: (snap) => {
+      const inner = (snap as { snapshot?: Comebacks2026Snapshot }).snapshot
+      return comebacksFrames(inner ?? null)
     },
   },
   {

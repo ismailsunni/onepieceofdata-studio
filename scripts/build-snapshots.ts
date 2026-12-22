@@ -45,6 +45,10 @@ import { loadFirst100Snapshot } from '../src/compositions/First100Chapters/fetch
 import { loadVanishedSnapshot } from '../src/compositions/VanishedPreSkip/fetch'
 import { loadWishlistSnapshot } from '../src/compositions/Top100Wishlist/fetch'
 import {
+  loadComebacks2026Snapshot,
+  loadWrapped2026Snapshot,
+} from '../src/compositions/Year2026/fetch'
+import {
   loadAppearanceRaceSnapshot,
   loadRace2026Snapshot,
 } from '../src/compositions/AppearanceRace/fetch'
@@ -129,6 +133,14 @@ async function main() {
     {
       id: 'Race2026',
       run: async () => ({ snapshot: await loadRace2026Snapshot() }),
+    },
+    {
+      id: 'Wrapped2026',
+      run: async () => ({ snapshot: await loadWrapped2026Snapshot() }),
+    },
+    {
+      id: 'Comebacks2026',
+      run: async () => ({ snapshot: await loadComebacks2026Snapshot() }),
     },
     {
       id: 'ArcLengthRanking',
