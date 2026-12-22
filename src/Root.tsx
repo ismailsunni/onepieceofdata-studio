@@ -43,7 +43,10 @@ import {
   AppearanceRace,
   totalFramesFor as appearanceRaceFrames,
 } from './compositions/AppearanceRace/AppearanceRace'
-import { loadAppearanceRaceSnapshot } from './compositions/AppearanceRace/fetch'
+import {
+  loadAppearanceRaceSnapshot,
+  loadRace2026Snapshot,
+} from './compositions/AppearanceRace/fetch'
 import {
   ArcLengthRanking,
   totalFramesFor as arcLengthRankingFrames,
@@ -228,6 +231,22 @@ export function Root() {
         defaultProps={{ snapshot: null }}
         calculateMetadata={async ({ props }) => {
           const snapshot = await loadAppearanceRaceSnapshot()
+          return {
+            props: { ...props, snapshot },
+            durationInFrames: appearanceRaceFrames(snapshot),
+          }
+        }}
+      />
+      <Composition
+        id="Race2026"
+        component={AppearanceRace}
+        width={REEL_WIDTH}
+        height={REEL_HEIGHT}
+        fps={REEL_FPS}
+        durationInFrames={435}
+        defaultProps={{ snapshot: null }}
+        calculateMetadata={async ({ props }) => {
+          const snapshot = await loadRace2026Snapshot()
           return {
             props: { ...props, snapshot },
             durationInFrames: appearanceRaceFrames(snapshot),

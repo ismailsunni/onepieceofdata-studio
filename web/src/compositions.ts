@@ -417,6 +417,25 @@ const ENTRIES: CompositionEntry[] = [
     },
   },
   {
+    id: 'Race2026',
+    kind: 'reel',
+    createdAt: '2026-12-22',
+    status: 'draft',
+    tags: ['appearances', 'year-in-review', 'bar-chart-race'],
+    title: 'Who Owned 2026?',
+    description:
+      'One Piece 2026 in review: a bar-chart race of chapter appearances across every chapter released this year, Straw Hats included.',
+    component: AppearanceRace as ComponentType<Record<string, unknown>>,
+    width: RACE_WIDTH,
+    height: RACE_HEIGHT,
+    fps: RACE_FPS,
+    snapshotPath: 'snapshots/Race2026.json',
+    durationInFrames: (snap) => {
+      const inner = (snap as { snapshot?: AppearanceRaceSnapshot }).snapshot
+      return appearanceRaceFrames(inner ?? null)
+    },
+  },
+  {
     id: 'VanishedPreSkip',
     kind: 'carousel',
     createdAt: '2026-05-20',

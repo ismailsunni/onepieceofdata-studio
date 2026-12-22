@@ -1,14 +1,9 @@
-import {
-  AbsoluteFill,
-  Img,
-  interpolate,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion'
+import { AbsoluteFill, Img, interpolate, useCurrentFrame } from 'remotion'
 import type {
   AppearanceRaceSnapshot,
   ArcRange,
   RaceCharacterInfo,
+  RaceCopy,
   CompactRaceFrame,
 } from './fetch'
 import { Watermark } from '../../components/Watermark'
@@ -31,15 +26,39 @@ const PORTRAIT_COL = 110
 const SCORE_COL = 170
 const BAR_PADDING = 14
 
-const COLOR = {
-  bg: '#1565C0',
-  panel: '#1976D2',
-  rowBg: '#0D47A1',
-  text: '#ffffff',
-  subtle: '#BBDEFB',
-  rank: '#FFD54F',
-  accent: '#FF7A1A', // neon orange
-  accentSoft: 'rgba(255, 122, 26, 0.22)',
+type Palette = Record<'bg' | 'rowBg' | 'text' | 'subtle' | 'rank' | 'accent' | 'accentSoft' | 'watermark', string>
+
+const THEMES: Record<NonNullable<AppearanceRaceSnapshot['theme']>, Palette> = {
+  blue: {
+    bg: '#1565C0',
+    rowBg: '#0D47A1',
+    text: '#ffffff',
+    subtle: '#BBDEFB',
+    rank: '#FFD54F',
+    accent: '#FF7A1A', // neon orange
+    accentSoft: 'rgba(255, 122, 26, 0.22)',
+    watermark: 'rgba(245,245,245,0.42)',
+  },
+  sunny: {
+    bg: 'linear-gradient(180deg, #FFF6DC 0%, #FFE3C2 55%, #FFD1BA 100%)',
+    rowBg: 'rgba(31, 42, 68, 0.08)',
+    text: '#1F2A44',
+    subtle: '#7A5C4A',
+    rank: '#1F2A44',
+    accent: '#FF4F5A', // coral
+    accentSoft: 'rgba(255, 79, 90, 0.18)',
+    watermark: 'rgba(31,42,68,0.5)',
+  },
+}
+
+// Components read the palette through CSS variables set on the root, so a
+// theme is just a different set of values.
+const COLOR = Object.fromEntries(
+  Object.keys(THEMES.blue).map((k) => [k, `var(--race-${k})`])
+) as Palette
+
+function themeVars(theme: Palette): Record<string, string> {
+  return Object.fromEntries(Object.entries(theme).map(([k, v]) => [`--race-${k}`, v]))
 }
 
 export type AppearanceRaceProps = {
@@ -48,9 +67,8 @@ export type AppearanceRaceProps = {
 
 /** Total playback length for a given snapshot. Caller passes this to
  *  Composition / Player as durationInFrames. */
-export function totalFramesFor(_snapshot: AppearanceRaceSnapshot | null): number {
-  // 28s reel, race-only. No leading freeze and no trailing hold.
-  return RACE_FRAMES
+export function totalFramesFor(snapshot: AppearanceRaceSnapshot | null): number {
+  return (snapshot?.raceFrames ?? RACE_FRAMES) + (snapshot?.endHoldFrames ?? 0)
 }
 
 interface RenderedRow {
@@ -252,7 +270,7 @@ function arcTitleFor(chapter: number, arcs: ArcRange[]): string | null {
 }
 
 function LeaderCard({ leader }: { leader: RenderedRow | null }) {
-  const size = 280
+  const size = 240
   return (
     <div
       style={{
@@ -342,14 +360,14 @@ function LeaderCard({ leader }: { leader: RenderedRow | null }) {
 function Header({
   chapter,
   arcTitle,
-  windowSize,
+  copy,
 }: {
   chapter: number
   arcTitle: string | null
-  windowSize: number
+  copy: RaceCopy
 }) {
   // Width budget for title text — leaves room for the LeaderCard on the right.
-  const textMaxWidth = RACE_WIDTH - RACE_LEFT - RACE_RIGHT - 280 - 32
+  const textMaxWidth = RACE_WIDTH - RACE_LEFT - RACE_RIGHT - 240 - 32
   return (
     <div
       style={{
@@ -369,7 +387,7 @@ function Header({
           marginBottom: 12,
         }}
       >
-        Appearance Race
+        {copy.kicker}
       </div>
       <div
         style={{
@@ -380,10 +398,10 @@ function Header({
           letterSpacing: '-0.02em',
         }}
       >
-        Who stole the spotlight
+        {copy.title}
         <br />
         <span style={{ color: COLOR.subtle, fontWeight: 600, fontSize: 26 }}>
-          pre-timeskip · besides the Straw Hats?
+          {copy.subtitle}
         </span>
       </div>
       <div
@@ -426,7 +444,7 @@ function Header({
           </div>
         )}
         <div style={{ fontSize: 22, color: COLOR.subtle, width: '100%' }}>
-          rolling {windowSize}-chapter window
+          {copy.meta}
         </div>
       </div>
     </div>
@@ -435,12 +453,14 @@ function Header({
 
 export function AppearanceRace({ snapshot }: AppearanceRaceProps) {
   const frame = useCurrentFrame()
-  const { durationInFrames } = useVideoConfig()
+
+  const vars = themeVars(THEMES[snapshot?.theme ?? 'blue'])
 
   if (!snapshot || snapshot.frames.length === 0) {
     return (
       <AbsoluteFill
         style={{
+          ...vars,
           background: COLOR.bg,
           color: COLOR.text,
           fontFamily: 'system-ui, sans-serif',
@@ -457,11 +477,11 @@ export function AppearanceRace({ snapshot }: AppearanceRaceProps) {
   const charMap = new Map<string, RaceCharacterInfo>()
   for (const c of snapshot.characters) charMap.set(c.id, c)
 
-  // Map playback-frame → race-frame index (float). Race spans the full
-  // duration, no leading freeze and no trailing hold.
+  // Map playback-frame → race-frame index (float), then hold on the last one.
+  const raceFrames = snapshot.raceFrames ?? RACE_FRAMES
   const raceFloat = interpolate(
     frame,
-    [0, durationInFrames - 1],
+    [0, raceFrames - 1],
     [0, snapshot.frames.length - 1],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   )
@@ -486,6 +506,7 @@ export function AppearanceRace({ snapshot }: AppearanceRaceProps) {
   return (
     <AbsoluteFill
       style={{
+        ...vars,
         background: COLOR.bg,
         color: COLOR.text,
         fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
@@ -494,7 +515,14 @@ export function AppearanceRace({ snapshot }: AppearanceRaceProps) {
       <Header
         chapter={currentChapter}
         arcTitle={arcTitleFor(currentChapter, snapshot.arcs)}
-        windowSize={snapshot.windowSize}
+        copy={
+          snapshot.copy ?? {
+            kicker: 'Appearance Race',
+            title: 'Who stole the spotlight',
+            subtitle: 'pre-timeskip · besides the Straw Hats?',
+            meta: `rolling ${snapshot.windowSize}-chapter window`,
+          }
+        }
       />
       <LeaderCard leader={rows[0] ?? null} />
 
@@ -506,7 +534,7 @@ export function AppearanceRace({ snapshot }: AppearanceRaceProps) {
           isLeader={i === 0 && row.visible}
         />
       ))}
-      <Watermark bottom={56} color="rgba(245,245,245,0.42)" />
+      <Watermark bottom={56} color={COLOR.watermark} />
     </AbsoluteFill>
   )
 }

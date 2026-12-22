@@ -44,7 +44,10 @@ import { loadSnubbedSnapshot } from '../src/compositions/TopSnubbed/fetch'
 import { loadFirst100Snapshot } from '../src/compositions/First100Chapters/fetch'
 import { loadVanishedSnapshot } from '../src/compositions/VanishedPreSkip/fetch'
 import { loadWishlistSnapshot } from '../src/compositions/Top100Wishlist/fetch'
-import { loadAppearanceRaceSnapshot } from '../src/compositions/AppearanceRace/fetch'
+import {
+  loadAppearanceRaceSnapshot,
+  loadRace2026Snapshot,
+} from '../src/compositions/AppearanceRace/fetch'
 import { loadArcRankingSnapshot } from '../src/compositions/ArcLengthRanking/fetch'
 import { loadWorldCupSnapshot } from '../src/compositions/WorldCupOnePiece/fetch'
 import { loadBirthdaysSnapshot } from '../src/compositions/WorldCupBirthdays/fetch'
@@ -122,6 +125,10 @@ async function main() {
     {
       id: 'AppearanceRace',
       run: async () => ({ snapshot: await loadAppearanceRaceSnapshot() }),
+    },
+    {
+      id: 'Race2026',
+      run: async () => ({ snapshot: await loadRace2026Snapshot() }),
     },
     {
       id: 'ArcLengthRanking',
